@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invitacion - RSVP</title>
+    <!-- Carga de Tailwind CSS para un diseño moderno y responsivo --><script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'dark-bg': '#000000', // Fondo completamente negro
+                        'dark-text': '#10b981', // Verde esmeralda (Emerald 500) para el texto
+                        'green-accent': '#34d399', // Verde más brillante para acentos
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Usamos la fuente Inter para una mejor legibilidad --><link href="https://fonts.googleapis.com/css2?family=Inter:wght400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos para asegurar que el scroll del modal no afecte el fondo */
+        .modal-scroll {
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="bg-dark-bg font-sans antialiased min-h-screen flex items-center justify-center p-4 sm:p-8">
+    
+    <!-- 1. PANTALLA DE BIENVENIDA (Inicialmente oculta, solo se muestra al escanear el QR) --><div id="welcomeScreenContainer" class="hidden w-full max-w-4xl h-full flex items-center justify-center p-8">
+        <div class="text-center p-10 sm:p-20 bg-gray-900 border-4 border-green-accent rounded-[3rem] shadow-2xl shadow-green-accent/50">
+            <h1 class="text-6xl sm:text-8xl font-black text-white mb-4 animate-pulse">¡BIENVENIDO!</h1>
+            <p class="text-3xl sm:text-5xl font-bold text-green-accent">
+                <span id="welcomeNameDisplay">Invitado</span>
+            </p>
+            <p class="text-xl sm:text-2xl text-white/70 mt-6">Tu acceso ha sido confirmado. ¡A disfrutar!</p>
+        </div>
+    </div>
+    
+    <!-- 2. CONTENIDO PRINCIPAL DE LA INVITACIÓN Y LISTA (Inicialmente visible) --><div id="mainInvitationContent" class="w-full max-w-2xl space-y-8">
+
+        <!-- Contenedor principal centrado para la invitación --><div class="bg-black p-8 sm:p-12 border-4 border-green-accent rounded-3xl text-dark-text text-center shadow-2xl shadow-green-accent/50">
+            
+            <!-- Título principal en verde brillante --><h1 class="text-6xl font-extrabold mb-6 tracking-wider text-dark-text">
+                ¡Hola!
+            </h1>
+
+            <!-- Mensaje de la invitación --><div class="text-xl sm:text-2xl space-y-4 mb-8 font-medium">
+                <p>
+                    Una fiesta el 
+                    <span class="font-bold text-white bg-dark-text px-2 py-0.5 rounded-lg">20 de diciembre</span>.
+                </p>
+                <!-- HORARIO ACTUALIZADO -->
+                <p>
+                    Horario: 
+                    <span class="font-bold text-white bg-dark-text px-2 py-0.5 rounded-lg">desde las 4 PM hasta que no puedas</span>.
+                </p>
+
+                <!-- Mención de los DJs -->
+                <p class="text-lg font-semibold text-white/80 p-2 rounded-lg bg-gray-900/50">
+                    Con la mejor música a cargo de: <span class="text-green-accent font-bold">DJ Alvaro</span> y <span class="text-green-accent font-bold">DJ VMJ</span>.
+                </p>
+
+                <p class="text-green-accent font-semibold">
+                    ¡No hay cover de entrada! 🎉
+                </p>
+                <p>
+                    El evento será realizado en:
+                </p>
+                
+                <!-- Dirección ahora con el link de Google Maps y un ícono -->
+                <p class="text-lg italic pt-2 pb-4 border-t border-green-accent/50 text-white/90 flex items-center justify-center">
+                    <a href="https://maps.app.goo.gl/HVvUyk3XnhpBnqw26" target="_blank" class="hover:underline hover:text-green-accent transition duration-150 flex items-center">
+                        <!-- Icono de Mapa SVG -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2 inline-block text-green-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.727A8 8 0 0110.5 21a8 8 0 01-7.157-4.273A8 8 0 013 10.5c0-4.418 3.582-8 8-8s8 3.582 8 8a8 8 0 01-.343 6.227z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M14.5 10.5a3.5 3.5 0 11-7 0 3.5 3.5 0 017 0z" />
+                        </svg>
+                        <!-- Texto de la Dirección -->
+                        Fuente de las Musas 105, Jardines de Morelos, 55070 Ecatepec de Morelos, Méx.
+                    </a>
+                </p>
+            </div>
+
+            <!-- Llamado a la acción --><p class="text-3xl font-bold mb-10 text-white">
+                ¡Espero y puedas asistir!
+            </p>
+
+            <!-- Botón de Confirmación (RSVP) - Llama a la función para abrir el modal --><button 
+                class="mt-4 px-10 py-4 bg-green-accent text-dark-bg font-extrabold rounded-full transition duration-300 ease-in-out transform hover:scale-105 hover:shadow-xl hover:shadow-green-accent/70 focus:outline-none focus:ring-4 focus:ring-green-accent focus:ring-opacity-50 uppercase"
+                onclick="openRsvpModal('confirm')"
+            >
+                Confirmar Asistencia (RSVP)
+            </button>
+
+        </div>
+
+        <!-- CÓDIGO QR DE LA PÁGINA (Para compartir la invitación) --><div class="bg-gray-900 p-6 rounded-3xl border border-white/10 text-center">
+            <p class="text-lg font-semibold text-white mb-3">Escanea para abrir la invitación:</p>
+            <img id="pageQrCode" alt="Código QR de la página web" class="mx-auto w-64 h-64 border-4 border-white/50 rounded-lg p-2 bg-white shadow-lg" 
+                 src="" 
+                 onerror="this.classList.add('hidden'); document.getElementById('pageQrFallback').classList.remove('hidden');">
+            <p id="pageQrFallback" class="hidden text-red-400 mt-4 text-sm">
+                ⚠️ **El QR no se puede cargar.** Esto ocurre porque abriste el archivo directamente desde tu disco duro. Sube esta página a un hosting (como Netlify o GitHub Pages) para que la imagen del QR se muestre correctamente.
+            </p>
+        </div>
+
+
+        <!-- LISTA DE ASISTENTES CONFIRMADOS (Firestore - Tiempo Real) --><div class="bg-gray-900 p-6 rounded-3xl border border-green-accent/50 shadow-lg">
+            <h3 id="rsvpListHeader" class="text-2xl font-bold text-green-accent mb-4 text-center hidden">
+                Asistentes Confirmados (Total de personas)
+            </h3>
+            <!-- Contenedor donde se inyectará la lista por JavaScript --><div id="rsvpListContainer" class="text-left">
+                <p class="text-center text-green-accent/70 pt-4">Cargando lista de asistentes de la nube...</p>
+            </div>
+            
+            <!-- Botón para Cancelar Asistencia (Agregado aquí) -->
+            <div class="text-center mt-6">
+                <button 
+                    class="text-sm font-semibold text-white/50 hover:text-red-400 transition"
+                    onclick="openRsvpModal('cancel')"
+                >
+                    ¿Necesitas cancelar tu asistencia?
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Modal de RSVP, inicialmente oculto --><div id="rsvpModal" class="fixed inset-0 bg-black bg-opacity-90 z-50 flex items-center justify-center p-4 hidden modal-scroll" role="dialog" aria-modal="true">
+        <!-- Contenido del Modal --><div id="modalContent" class="bg-black border-4 border-green-accent rounded-3xl p-8 max-w-lg w-full shadow-2xl shadow-green-accent/70">
+            <!-- Título y Botón de Cierre --><div class="flex justify-between items-center mb-6">
+                <h2 id="modalTitle" class="text-3xl font-bold text-green-accent">Confirmación de Asistencia</h2>
+                <button onclick="closeRsvpModal()" class="text-white hover:text-green-accent text-4xl leading-none font-light" aria-label="Cerrar">&times;</button>
+            </div>
+            
+            <!-- FORMULARIO DE RSVP (Confirmar) --><form id="rsvpForm" onsubmit="submitRsvp(event)">
+                
+                <!-- Campo Nombre Completo -->
+                <div class="mb-5">
+                    <label for="fullName" class="block text-left text-lg font-medium mb-2 text-white">Nombre Completo:</label>
+                    <input type="text" id="fullName" required class="w-full p-4 rounded-xl bg-gray-800 border border-green-accent/50 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-accent" placeholder="Tu nombre y apellido">
+                </div>
+
+                <!-- Campo Invitados Adicionales --><div class="mb-8">
+                    <label for="guests" class="block text-left text-lg font-medium mb-2 text-white">Invitados Adicionales (sin incluirte):</label>
+                    <input type="number" id="guests" value="0" min="0" required class="w-full p-4 rounded-xl bg-gray-800 border border-green-accent/50 text-white focus:outline-none focus:ring-2 focus:ring-green-accent" aria-describedby="guest-help">
+                    <p id="guest-help" class="text-sm text-green-accent/70 mt-1 text-left">Escribe 0 si solo vienes tú.</p>
+                </div>
+                
+                <!-- Botón de Envío -->
+                <button type="submit" id="submitButton" class="w-full px-10 py-4 bg-green-accent text-dark-bg font-extrabold rounded-full transition duration-300 ease-in-out transform hover:scale-[1.02] hover:shadow-xl hover:shadow-green-accent/90 uppercase">
+                    Enviar Confirmación
+                </button>
+            </form>
+
+            <!-- FORMULARIO DE CANCELACIÓN (Oculto por defecto) -->
+            <form id="cancelForm" onsubmit="cancelRsvp(event)" class="hidden">
+                
+                <!-- Campo Nombre Completo para Cancelación -->
+                <div class="mb-5">
+                    <label for="cancelName" class="block text-left text-lg font-medium mb-2 text-white">Ingresa tu Nombre Completo (de la reservación):</label>
+                    <input type="text" id="cancelName" required class="w-full p-4 rounded-xl bg-gray-800 border border-red-500/50 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500" placeholder="Tu nombre exacto">
+                </div>
+
+                <!-- CAMPO AÑADIDO: Clave de Cancelación (Clave de Animal en minúsculas) -->
+                <div class="mb-8">
+                    <label for="cancelKey" class="block text-left text-lg font-medium mb-2 text-white">Clave de Animal (única de cancelación):</label>
+                    <input type="text" id="cancelKey" required class="w-full p-4 rounded-xl bg-gray-800 border border-red-500/50 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500" placeholder="Ej: 'oso' o 'leon2'">
+                    <!-- Recordatorio de Minúsculas AÑADIDO -->
+                    <p class="text-sm text-red-400 mt-1 text-left font-semibold">⚠️ ¡Recuerda, la clave de animal DEBE estar en minúsculas y sin acentos!</p>
+                </div>
+                
+                <!-- Botón de Cancelación -->
+                <button type="submit" id="cancelButton" class="w-full px-10 py-4 bg-red-600 text-white font-extrabold rounded-full transition duration-300 ease-in-out transform hover:scale-[1.02] hover:bg-red-700 hover:shadow-xl hover:shadow-red-600/70 uppercase">
+                    Cancelar Asistencia
+                </button>
+                <button type="button" onclick="openRsvpModal('confirm')" class="w-full mt-4 px-10 py-3 bg-gray-700 text-white font-bold rounded-full transition hover:bg-gray-600">
+                    Volver a Confirmar
+                </button>
+            </form>
+
+            <!-- MENSAJE DE CARGA/ERROR/INFO (oculto) --><p id="rsvpMessage" class="mt-6 p-4 rounded-xl text-center text-xl font-semibold hidden text-white"></p>
+            
+            <!-- PANTALLA DE QR DE CONFIRMACIÓN (Oculta hasta el envío exitoso) --><div id="qrCodeDisplay" class="mt-6 p-4 rounded-xl text-center hidden">
+                <h3 class="text-2xl font-bold text-green-accent mb-4">¡Confirmación Exitosa!</h3>
+                <p class="text-white/80 mb-4">Usa este código QR como tu pase de entrada:</p>
+                <img id="qrCodeImage" src="" alt="Código QR de Bienvenida" class="mx-auto w-64 h-64 border-4 border-white/50 rounded-lg p-2 bg-white shadow-lg"
+                     onerror="this.classList.add('hidden'); document.getElementById('qrModalFallback').classList.remove('hidden');">
+                
+                <!-- Clave de Cancelación Única (Clave de Animal en minúsculas) -->
+                <p class="text-xl text-white/90 font-mono mt-4 p-4 rounded-xl bg-gray-800 break-all">
+                    Tu Clave de Animal (para cancelar) es: 
+                    <span id="cancellationKeyDisplay" class="font-extrabold text-green-accent text-3xl block mt-2"></span>
+                </p>
+                <p class="text-red-400 font-bold mt-2">
+                    ¡GUARDA ESTA CLAVE **en minúsculas y sin acentos**! La necesitarás para modificar o cancelar tu asistencia.
+                </p>
+
+                <p id="qrModalFallback" class="hidden text-red-400 mt-4 text-sm">
+                    ⚠️ El QR no se puede cargar al abrir el archivo directamente. **Sube la página a un hosting web para que funcione.**
+                </p>
+                <!-- Mensaje de Captura de Pantalla: Aumentado a text-2xl y con fondo para mayor visibilidad --><p class="text-2xl text-green-accent font-extrabold mt-4 p-3 bg-gray-900 rounded-xl uppercase shadow-lg">
+                    ¡NO OLVIDES tomar una CAPTURA DE PANTALLA de tu pase de bienvenida!
+                </p>
+                <p class="text-base text-white/70 mt-3">Puedes escanear este código en otro dispositivo para ver tu pase de bienvenida.</p>
+                <button 
+                    class="mt-6 px-6 py-3 bg-white text-dark-bg font-bold rounded-full transition hover:bg-gray-200"
+                    onclick="closeRsvpModal()"
+                >
+                    Entendido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script de JavaScript para la lógica de Firebase y en tiempo real (REQUIRED) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        // --- Configuracion y Variables de Firebase (OBLIGATORIAS) ---
+        setLogLevel('Debug');
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let db;
+        let auth;
+        let currentUserId = null;
+        let isFirebaseReady = false;
+
+        function getRsvpCollectionRef() {
+            // Ruta pública para compartir datos entre usuarios
+            return collection(db, `artifacts/${appId}/public/data/rsvps`);
+        }
+        
+        // Lista de animales sencillos y comunes para las claves (TODOS SIN ACENTOS NI CARACTERES ESPECIALES)
+        const ANIMAL_KEYS = [
+            "perro", "gato", "pez", "lobo", "tigre", "leon", "oso", "zorro", 
+            "cabra", "vaca", "pato", "ganso", "cisne", "buho", "aguila", "halcon", 
+            "rana", "sapo", "serpiente", "conejo", "liebre", "raton", "erizo", 
+            "ciervo", "alce", "bisonte", "jabali", "mapache", "castor", "nutria", 
+            "tortuga", "delfin", "ballena", "foca", "pulpo", "calamar", "tiburon",
+            "jirafa", "cebra", "elefante", "rinoceronte", "hipopotamo", "panda", 
+            "koala", "canguro", "camello", "llama", "puma", "gorila", "chimpance"
+        ];
+        
+        /**
+         * Genera una clave única basada en un nombre de animal, añadiendo un sufijo numérico si es necesario.
+         */
+        function generateUniqueAnimalKey(rsvps) {
+            // 1. Obtener todas las claves actualmente usadas (ya guardadas en minúsculas)
+            const usedKeys = rsvps.map(rsvp => rsvp.key);
+
+            // 2. Intentar encontrar un animal base no usado sin sufijo
+            let availableAnimals = ANIMAL_KEYS.filter(animal => !usedKeys.includes(animal));
+
+            if (availableAnimals.length > 0) {
+                // Si quedan animales disponibles, elige uno al azar
+                const randomIndex = Math.floor(Math.random() * availableAnimals.length);
+                return availableAnimals[randomIndex];
+            } else {
+                // 3. Si todos los animales están usados, elige uno al azar y añade un número.
+                const randomAnimal = ANIMAL_KEYS[Math.floor(Math.random() * ANIMAL_KEYS.length)];
+                let counter = 2; // Empezamos a contar desde 2 porque 1 sería el animal sin sufijo
+                let uniqueKey;
+
+                do {
+                    uniqueKey = randomAnimal + counter;
+                    counter++;
+                    // Bucle de seguridad para evitar infinitos
+                    if (counter > 9999) return "clave_fallo"; 
+                } while (usedKeys.includes(uniqueKey));
+
+                return uniqueKey; 
+            }
+        }
+
+        // --- Operaciones de Base de Datos (Firestore) ---
+
+        /**
+         * Guarda o actualiza el registro de asistencia en Firestore.
+         */
+        async function saveRsvpFirestore(fullName, guests) {
+            if (!isFirebaseReady) {
+                return { success: false, key: null, message: "Error: El servicio de base de datos no está listo." };
+            }
+
+            // Normalizamos el nombre para usarlo en búsquedas y como ID de documento
+            const normalizedName = fullName.toLowerCase().trim().replace(/\s/g, ''); 
+            const rsvpCollectionRef = getRsvpCollectionRef();
+            
+            let docId = normalizedName; // Intentaremos usar el nombre normalizado como ID de documento
+            let uniqueAnimalKey = null;
+            
+            try {
+                // 1. Buscar si ya existe un registro con este nombre normalizado
+                const q = query(rsvpCollectionRef, where('normalizedName', '==', normalizedName));
+                const querySnapshot = await getDocs(q);
+                
+                if (!querySnapshot.empty) {
+                    // Registro encontrado, reutilizar la clave existente y Doc ID
+                    const existingDoc = querySnapshot.docs[0].data();
+                    docId = querySnapshot.docs[0].id;
+                    uniqueAnimalKey = existingDoc.key;
+                    
+                } else {
+                    // Nuevo registro, generar una clave única
+                    const allRsvpsSnapshot = await getDocs(getRsvpCollectionRef());
+                    const allRsvps = allRsvpsSnapshot.docs.map(d => d.data());
+                    uniqueAnimalKey = generateUniqueAnimalKey(allRsvps); // Generar clave basada en datos actuales
+                }
+                
+                if (uniqueAnimalKey === "clave_fallo") {
+                    return { success: false, key: null, message: "Error crítico: Se agotaron las claves de animales disponibles." };
+                }
+
+                const rsvpData = {
+                    fullName: fullName,
+                    normalizedName: normalizedName, // Para búsquedas
+                    key: uniqueAnimalKey, // Clave de cancelación (sin acentos, minúsculas)
+                    guests: guests,
+                    totalPeople: guests + 1,
+                    timestamp: new Date().toISOString()
+                };
+                
+                // Guardar/Actualizar el documento
+                await setDoc(doc(rsvpCollectionRef, docId), rsvpData);
+                
+                return { success: true, key: uniqueAnimalKey, message: `¡Confirmación de ${fullName} recibida! Total de ${rsvpData.totalPeople} personas.` };
+
+            } catch (e) {
+                console.error("Error saving to Firestore: ", e);
+                return { success: false, key: null, message: "Error al guardar tu asistencia en la nube. Inténtalo de nuevo." };
+            }
+        }
+        
+        /**
+         * Elimina un registro de asistencia de Firestore por nombre Y clave (seguridad).
+         */
+        async function deleteRsvpFirestore(fullName, key) {
+            if (!isFirebaseReady) {
+                return { success: false, message: "Error: El servicio de base de datos no está listo." };
+            }
+
+            const normalizedName = fullName.toLowerCase().trim().replace(/\s/g, '');
+            const normalizedKey = key.toLowerCase().trim(); 
+            const rsvpCollectionRef = getRsvpCollectionRef();
+
+            try {
+                // 1. Encontrar el documento que coincida exactamente con el nombre normalizado Y la clave
+                const q = query(
+                    rsvpCollectionRef, 
+                    where('normalizedName', '==', normalizedName),
+                    where('key', '==', normalizedKey) 
+                );
+                const querySnapshot = await getDocs(q);
+
+                if (!querySnapshot.empty) {
+                    const docToDelete = querySnapshot.docs[0];
+                    await deleteDoc(doc(rsvpCollectionRef, docToDelete.id)); // Eliminar por ID de Documento
+                    return { success: true, message: `Asistencia de ${fullName} ha sido cancelada correctamente.` };
+                } else {
+                    return { success: false, message: `Error: El nombre o la clave de animal no coinciden. Asegúrate de usar minúsculas y sin acentos.` };
+                }
+
+            } catch (e) {
+                console.error("Error deleting from Firestore: ", e);
+                return { success: false, message: "Error al cancelar la asistencia en la nube. Por favor, inténtalo de nuevo." };
+            }
+        }
+
+        /**
+         * Configura el listener de Firestore para la lista de RSVPs (Actualización en tiempo real).
+         */
+        function setupRsvpListener() {
+            if (!isFirebaseReady) {
+                console.log("Firebase no listo. No se puede configurar el listener.");
+                return;
+            }
+
+            const rsvpListContainer = document.getElementById('rsvpListContainer');
+            const listHeader = document.getElementById('rsvpListHeader');
+            const rsvpCollectionRef = getRsvpCollectionRef();
+            
+            // Usar onSnapshot para obtener actualizaciones en tiempo real
+            onSnapshot(rsvpCollectionRef, (querySnapshot) => {
+                let rsvps = [];
+                let totalAttendees = 0;
+                
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    rsvps.push(data);
+                    totalAttendees += data.totalPeople;
+                });
+
+                // Ordenar la lista por nombre completo en el cliente
+                rsvps.sort((a, b) => (a.fullName > b.fullName) ? 1 : -1);
+
+                let html = '';
+                if (rsvps.length === 0) {
+                    html = '<p class="text-center text-white/70 pt-4">Sé el primero en confirmar tu asistencia.</p>';
+                    listHeader.classList.add('hidden');
+                } else {
+                    html = rsvps.map(rsvp => `
+                        <li class="flex justify-between items-center p-3 rounded-xl bg-gray-800 border border-green-accent/30 mb-2 hover:bg-gray-700 transition">
+                            <span class="text-white font-semibold truncate">${rsvp.fullName}</span>
+                            <span class="text-green-accent font-bold">${rsvp.totalPeople} pers.</span>
+                        </li>
+                    `).join('');
+                    html = `<ul class="space-y-2 max-h-96 overflow-y-auto pr-2">${html}</ul>`;
+                    listHeader.classList.remove('hidden');
+                    listHeader.innerHTML = `Asistentes Confirmados (${totalAttendees} personas)`;
+                }
+
+                rsvpListContainer.innerHTML = html;
+                console.log(`Lista de RSVPs actualizada. Total: ${totalAttendees} personas.`);
+            }, (error) => {
+                console.error("Error al escuchar cambios en Firestore: ", error);
+                rsvpListContainer.innerHTML = '<p class="text-center text-red-500 pt-4">Error al cargar la lista de asistentes. Revisa la consola.</p>';
+            });
+        }
+
+
+        // --- Inicialización y Lógica Principal ---
+        
+        // Lógica de Detección de Parámetro de Bienvenida
+        const urlParams = new URLSearchParams(window.location.search);
+        const welcomeName = urlParams.get('welcomeName');
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const mainContainer = document.getElementById('mainInvitationContent');
+            const welcomeContainer = document.getElementById('welcomeScreenContainer');
+            
+            // 1. Inicialización de Firebase
+            if (firebaseConfig) {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                
+                // Esperar a que la autenticación esté lista para operar con Firestore
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        currentUserId = user.uid;
+                        isFirebaseReady = true;
+                        console.log("Firebase Auth Listo. UID:", currentUserId);
+                        // Iniciar el listener de la lista solo cuando la DB está lista
+                        if (!welcomeName) setupRsvpListener(); 
+                    } else {
+                        // Intentar iniciar sesión con token o de forma anónima
+                        try {
+                            if (initialAuthToken) {
+                                await signInWithCustomToken(auth, initialAuthToken);
+                            } else {
+                                await signInAnonymously(auth);
+                            }
+                        } catch (error) {
+                            console.error("Error en el inicio de sesión de Firebase:", error);
+                        }
+                    }
+                });
+            } else {
+                console.error("Firebase no configurado. La funcionalidad compartida no funcionará.");
+            }
+
+
+            // 2. Lógica de UI (Pantalla de Bienvenida vs. Invitación)
+            if (welcomeName) {
+                mainContainer.classList.add('hidden');
+                welcomeContainer.classList.remove('hidden');
+                document.getElementById('welcomeNameDisplay').textContent = decodeURIComponent(welcomeName);
+                document.title = `Bienvenido(a) | ${decodeURIComponent(welcomeName)}`;
+            } else {
+                mainContainer.classList.remove('hidden');
+                welcomeContainer.classList.add('hidden');
+            }
+            
+            // Asegúrate de que el QR de la página se genere correctamente al inicio
+            document.getElementById('pageQrCode').src = `https://chart.googleapis.com/chart?chs=150x150&cht=qr&chl=${encodeURIComponent(window.location.href)}`;
+        });
+
+
+        // --- Lógica del Modal (disponible globalmente) ---
+
+        window.openRsvpModal = function(mode) {
+            const modal = document.getElementById('rsvpModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const rsvpForm = document.getElementById('rsvpForm');
+            const cancelForm = document.getElementById('cancelForm');
+            const qrDisplay = document.getElementById('qrCodeDisplay');
+            const rsvpMessage = document.getElementById('rsvpMessage');
+
+            modal.classList.remove('hidden');
+            rsvpMessage.classList.add('hidden');
+            qrDisplay.classList.add('hidden');
+
+            if (mode === 'cancel') {
+                // Modo Cancelación
+                modalTitle.textContent = 'Cancelar Asistencia (Clave de Animal Requerida)';
+                rsvpForm.classList.add('hidden');
+                cancelForm.classList.remove('hidden');
+                document.getElementById('cancelButton').disabled = false;
+                document.getElementById('cancelButton').textContent = 'Cancelar Asistencia';
+            } else {
+                // Modo Confirmación (default)
+                modalTitle.textContent = 'Confirmación de Asistencia';
+                rsvpForm.classList.remove('hidden');
+                cancelForm.classList.add('hidden');
+                document.getElementById('submitButton').disabled = false;
+                document.getElementById('submitButton').textContent = 'Enviar Confirmación';
+                document.getElementById('qrModalFallback').classList.add('hidden');
+                document.getElementById('qrCodeImage').classList.remove('hidden');
+            }
+        }
+
+        window.closeRsvpModal = function() {
+            document.getElementById('rsvpModal').classList.add('hidden');
+        }
+
+        window.submitRsvp = async function(event) {
+            event.preventDefault(); 
+            
+            const fullName = document.getElementById('fullName').value.trim();
+            const guests = parseInt(document.getElementById('guests').value);
+            
+            const messageElement = document.getElementById('rsvpMessage');
+            const submitButton = document.getElementById('submitButton');
+            const rsvpForm = document.getElementById('rsvpForm');
+            const qrDisplay = document.getElementById('qrCodeDisplay');
+            const qrImage = document.getElementById('qrCodeImage');
+            const keyDisplay = document.getElementById('cancellationKeyDisplay'); 
+
+            messageElement.classList.add('hidden');
+            messageElement.classList.remove('text-red-500', 'text-green-accent', 'text-white');
+
+            if (fullName === "") {
+                messageElement.textContent = "Por favor, ingresa tu nombre completo.";
+                messageElement.classList.remove('hidden');
+                messageElement.classList.add('text-red-500');
+                return;
+            }
+            
+            if (guests < 0) {
+                messageElement.textContent = "El número de invitados adicionales no puede ser negativo.";
+                messageElement.classList.remove('hidden');
+                messageElement.classList.add('text-red-500');
+                return;
+            }
+
+            // 1. Deshabilita el botón y muestra el estado de carga
+            submitButton.disabled = true;
+            submitButton.textContent = 'Enviando...';
+            messageElement.textContent = 'Guardando confirmación y generando clave de animal única en la nube...';
+            messageElement.classList.remove('hidden');
+            messageElement.classList.add('text-green-accent');
+
+
+            // 2. Llama a la función de Firestore
+            const result = await saveRsvpFirestore(fullName, guests);
+
+            // 3. Actualiza la UI
+            if (result.success) {
+                // Oculta el formulario y muestra el QR y la clave
+                rsvpForm.classList.add('hidden');
+                document.getElementById('cancelForm').classList.add('hidden'); 
+                messageElement.classList.add('hidden'); 
+                qrDisplay.classList.remove('hidden');
+                
+                // Muestra la clave generada
+                keyDisplay.textContent = result.key; 
+                
+                // Genera la URL de bienvenida personalizada
+                const currentBaseUrl = window.location.href.split('?')[0]; 
+                const welcomeUrl = currentBaseUrl + "?welcomeName=" + encodeURIComponent(fullName);
+                
+                // Genera el código QR
+                const qrCodeImageUrl = `https://chart.googleapis.com/chart?chs=250x250&cht=qr&chl=${encodeURIComponent(welcomeUrl)}`;
+                qrImage.src = qrCodeImageUrl;
+                
+                // Limpia el formulario
+                document.getElementById('fullName').value = '';
+                document.getElementById('guests').value = '0';
+                
+            } else {
+                // Muestra mensaje de error
+                messageElement.textContent = result.message;
+                messageElement.classList.remove('text-green-accent');
+                messageElement.classList.add('text-red-500');
+                submitButton.disabled = false;
+                submitButton.textContent = 'Enviar Confirmación'; // Restaura
+            }
+        }
+        
+        window.cancelRsvp = async function(event) {
+            event.preventDefault();
+            
+            const cancelName = document.getElementById('cancelName').value.trim();
+            const cancelKey = document.getElementById('cancelKey').value.trim(); 
+            
+            const messageElement = document.getElementById('rsvpMessage');
+            const cancelButton = document.getElementById('cancelButton');
+
+            messageElement.classList.add('hidden');
+            messageElement.classList.remove('text-red-500', 'text-green-accent', 'text-white');
+
+            if (cancelName === "" || cancelKey === "") {
+                messageElement.textContent = "Por favor, ingresa el nombre y la clave de animal.";
+                messageElement.classList.remove('hidden');
+                messageElement.classList.add('text-red-500');
+                return;
+            }
+
+            // 1. Deshabilita el botón y muestra el estado de carga
+            cancelButton.disabled = true;
+            cancelButton.textContent = 'Cancelando...';
+            messageElement.textContent = 'Verificando y procesando cancelación en la nube...';
+            messageElement.classList.remove('hidden');
+            messageElement.classList.add('text-white');
+            
+            // 2. Llama a la función de Firestore para eliminar
+            const result = await deleteRsvpFirestore(cancelName, cancelKey);
+            
+            // 3. Actualiza la UI
+            cancelButton.disabled = false;
+            cancelButton.textContent = 'Cancelar Asistencia'; 
+            
+            messageElement.classList.remove('hidden');
+            if (result.success) {
+                messageElement.textContent = result.message;
+                messageElement.classList.add('text-green-accent');
+                document.getElementById('cancelName').value = ''; 
+                document.getElementById('cancelKey').value = ''; 
+                
+            } else {
+                messageElement.textContent = result.message;
+                messageElement.classList.add('text-red-500');
+            }
+            
+            // Reabre el formulario de cancelación para posibles correcciones o acciones adicionales
+            openRsvpModal('cancel'); 
+        }
+
+    </script>
+</body>
+</html>
